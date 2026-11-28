@@ -68,7 +68,7 @@ static int meta_orgext (wmfAPI* API,wmfRecord* Record)
 	case META_SETVIEWPORTEXT:
 		P->Viewport_Width  = par_S32_x;
 		P->Viewport_Height = par_S32_y;
-		P->flags |= PLAYER_VIEWPORT_EXT_SET; /* real viewport extent supplied */
+		P->flags |= PLAYER_VIEWPORT_EXT_SET;
 		PixelWidth (API);
 		PixelHeight (API); /* Recalculate pixel size */
 	break;
@@ -76,6 +76,14 @@ static int meta_orgext (wmfAPI* API,wmfRecord* Record)
 	case META_SETWINDOWEXT:
 		P->dc->Window.width  = par_S32_x;
 		P->dc->Window.height = par_S32_y;
+		/* With no viewport extent set, the first window extent maps 1:1 and later
+		 * window extents scale relative to it.
+		 */
+		if ((P->flags & PLAYER_VIEWPORT_EXT_SET) == 0)
+		{	P->Viewport_Width  = ABS (par_S32_x);
+			P->Viewport_Height = ABS (par_S32_y);
+			P->flags |= PLAYER_VIEWPORT_EXT_SET;
+		}
 		PixelWidth (API);
 		PixelHeight (API); /* Recalculate pixel size */
 	break;
