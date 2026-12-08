@@ -228,6 +228,9 @@ static int setbrushstyle (wmfAPI* API,wmfDC* dc)
 
 	int brushstyle;
 
+	int tile_width;
+	int tile_height;
+
 	unsigned int x;
 	unsigned int y;
 
@@ -330,16 +333,23 @@ static int setbrushstyle (wmfAPI* API,wmfDC* dc)
 				break;
 			}
 		}
+		/* The tile repeats from the image origin, so only its part that overlaps the image is
+		   ever drawn. */
+		tile_width  = (int) bmp->width;
+		tile_height = (int) bmp->height;
+		if (tile_width  > gdImageSX (gd->image)) tile_width  = gdImageSX (gd->image);
+		if (tile_height > gdImageSY (gd->image)) tile_height = gdImageSY (gd->image);
+
 		if (gd->brush.image)
-		{	if ((gd->brush.width  != (int) bmp->width )
-			 || (gd->brush.height != (int) bmp->height))
+		{	if ((gd->brush.width  != tile_width )
+			 || (gd->brush.height != tile_height))
 			{	gdImageDestroy (gd->brush.image);
 				gd->brush.image = 0;
 			}
 		}
 		if (gd->brush.image == 0)
-		{	gd->brush.width  = (int) bmp->width;
-			gd->brush.height = (int) bmp->height;
+		{	gd->brush.width  = tile_width;
+			gd->brush.height = tile_height;
 
 			gd->brush.image = gdImageCreateTrueColor (gd->brush.width,gd->brush.height);
 		}

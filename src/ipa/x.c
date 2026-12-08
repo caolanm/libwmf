@@ -211,6 +211,9 @@ static void setbrushstyle (wmfAPI* API,wmfDC* dc)
 	U16 j;
 	U16 hatch;
 
+	unsigned int tile_width;
+	unsigned int tile_height;
+
 	XGCValues values;
 
 	brush = WMF_DC_BRUSH (dc);
@@ -252,15 +255,22 @@ static void setbrushstyle (wmfAPI* API,wmfDC* dc)
 		{	fill_style = FillSolid;
 			break;
 		}
+		/* The tile repeats from the drawable origin, so only its part that overlaps the
+		   drawable is ever drawn. */
+		tile_width  = bmp->width;
+		tile_height = bmp->height;
+		if (tile_width  > ddata->x_width ) tile_width  = ddata->x_width;
+		if (tile_height > ddata->x_height) tile_height = ddata->x_height;
+
 		ddata->brush = XCreatePixmap (ddata->display,ddata->root,
-		                              bmp->width,bmp->height,ddata->depth);
+		                              tile_width,tile_height,ddata->depth);
 		if (ddata->brush == None)
 		{	fill_style = FillSolid;
 			break;
 		}
 
-		for (j = 0; j < bmp->height; j++)
-		{	for (i = 0; i < bmp->width; i++)
+		for (j = 0; j < tile_height; j++)
+		{	for (i = 0; i < tile_width; i++)
 			{	wmf_ipa_bmp_color (API,bmp,&pixel,i,j);
 
 				XSetForeground (ddata->display,ddata->gc,get_color (API,&pixel));
