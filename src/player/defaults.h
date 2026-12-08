@@ -59,6 +59,11 @@ static void SetDefaults (wmfAPI* API,wmfPen* pen,wmfBrush* brush,wmfFont* font)
 
 	font->user_data = 0;
 
+	if (ERR (API))
+	{	WMF_DEBUG (API,"bailing...");
+		return;
+	}
+
 	FD->map (API,font);
 }
 
