@@ -2733,7 +2733,7 @@ static int meta_text (wmfAPI* API,wmfRecord* Record)
 
 	U16 bbox_info = 0;
 
-	U16 l_width;
+	S32 l_width;
 
 	U16* lpDx = 0;
 
@@ -2944,7 +2944,7 @@ static int meta_text (wmfAPI* API,wmfRecord* Record)
 		for (i = 0; i < length; i++)
 		{	lpDx[i] = ParU16 (API,&lpDx_record,i);
 			if (ERR (API)) break;
-			l_width += lpDx[i];
+			l_width += U16_2_S32 (lpDx[i]);
 		}
 		if (ERR (API))
 		{	WMF_DEBUG (API,"bailing...");
@@ -2953,7 +2953,7 @@ static int meta_text (wmfAPI* API,wmfRecord* Record)
 
 		l_pt = L_Coord (0,0);
 		t_pt = wmf_D_Coord_translate (API,l_pt);
-		l_pt = L_Coord (l_width,0);
+		l_pt.x = l_width;
 		d_pt = wmf_D_Coord_translate (API,l_pt);
 
 		width = d_pt.x - t_pt.x;
@@ -3123,7 +3123,7 @@ static int meta_text (wmfAPI* API,wmfRecord* Record)
 
 			l_pt = L_Coord (0,0);
 			o_pt = wmf_D_Coord_translate (API,l_pt);
-			l_pt = L_Coord (l_width,0);
+			l_pt.x = l_width;
 			d_pt = wmf_D_Coord_translate (API,l_pt);
 			d_pt.x -= o_pt.x;
 			d_pt.y -= o_pt.y;
@@ -3147,7 +3147,7 @@ static int meta_text (wmfAPI* API,wmfRecord* Record)
 
 			if (FR->draw_text) FR->draw_text (API,&drawtext);
 
-			l_width += lpDx[i];
+			l_width += U16_2_S32 (lpDx[i]);
 
 			drawtext.bbox.TL.x = 0;
 			drawtext.bbox.TL.y = 0;
