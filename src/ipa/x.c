@@ -217,6 +217,8 @@ static void setbrushstyle (wmfAPI* API,wmfDC* dc)
 
 	XGCValues values;
 
+	GC tile_gc;
+
 	brush = WMF_DC_BRUSH (dc);
 
 	values.function = x_rop_function (dc);
@@ -270,15 +272,19 @@ static void setbrushstyle (wmfAPI* API,wmfDC* dc)
 			break;
 		}
 
+		tile_gc = XCreateGC (ddata->display,ddata->brush,0,0);
+
 		for (j = 0; j < tile_height; j++)
 		{	for (i = 0; i < tile_width; i++)
 			{	wmf_ipa_bmp_color (API,bmp,&pixel,i,j);
 
-				XSetForeground (ddata->display,ddata->gc,get_color (API,&pixel));
+				XSetForeground (ddata->display,tile_gc,get_color (API,&pixel));
 
-				XDrawPoint (ddata->display,ddata->brush,ddata->gc,i,j);
+				XDrawPoint (ddata->display,ddata->brush,tile_gc,i,j);
 			}
 		}
+
+		XFreeGC (ddata->display,tile_gc);
 
 		XSetTile (ddata->display,ddata->gc,ddata->brush);
 		fill_style = FillTiled;
