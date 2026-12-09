@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 #include <math.h>
 
 #ifdef HAVE_UNISTD_H
@@ -169,6 +170,14 @@ wmf_error_t wmf_scan (wmfAPI* API,unsigned long flags,wmfD_Rect* d_r)
 		return (API->err);
 	}
 
+	/* Written as !(a <= b) so that NaN is refused too. */
+	if (!((double) P->D_BR.x - (double) P->D_TL.x <= (double) INT_MAX)
+	 || !((double) P->D_BR.y - (double) P->D_TL.y <= (double) INT_MAX))
+	{	WMF_ERROR (API,"bounding box too large");
+		API->err = wmf_E_BadFormat;
+		return (API->err);
+	}
+
 	d_r->TL = P->D_TL;
 	d_r->BR = P->D_BR;
 
@@ -241,7 +250,8 @@ wmf_error_t wmf_size (wmfAPI* API,float* width,float* height)
  * and these values are converted to integer width and height estimates for display.
  * 
  * @return Returns the library error state (\b wmf_E_None on success).
- *         Possible library error state of \b wmf_E_Glitch (the metafile has not been scanned).
+ *         Possible library error state of \b wmf_E_Glitch (the metafile has not been scanned), or
+ *         \b wmf_E_BadFormat (the display size does not fit in an int).
  */
 wmf_error_t wmf_display_size (wmfAPI* API,unsigned int* width,unsigned int* height,
 			      double res_x,double res_y)
@@ -276,6 +286,14 @@ wmf_error_t wmf_display_size (wmfAPI* API,unsigned int* width,unsigned int* heig
 
 	disp_width  = ((double) est_width ) * res_x / (double) units_per_inch;
 	disp_height = ((double) est_height) * res_y / (double) units_per_inch;
+
+	if (!((disp_width >= 0) && (disp_width <= (double) INT_MAX))
+	 || !((disp_height >= 0) && (disp_height <= (double) INT_MAX)))
+	{	WMF_ERROR (API,"display size too large");
+		API->err = wmf_E_BadFormat;
+		disp_width  = 0;
+		disp_height = 0;
+	}
 
 	if (width)  *width  = (unsigned int) disp_width;
 	if (height) *height = (unsigned int) disp_height;
