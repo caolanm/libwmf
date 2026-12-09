@@ -193,8 +193,8 @@ wmf_error_t wmf_scan (wmfAPI* API,unsigned long flags,wmfD_Rect* d_r)
 wmf_error_t wmf_size (wmfAPI* API,float* width,float* height)
 {	wmfPlayer_t* P  = (wmfPlayer_t*) API->player_data;
 
-	S16 default_width;
-	S16 default_height;
+	S32 default_width;
+	S32 default_height;
 
 	WMF_DEBUG (API,"~~~~~~~~wmf_size");
 
