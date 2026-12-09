@@ -89,8 +89,8 @@ static int meta_orgext (wmfAPI* API,wmfRecord* Record)
 	break;
 
 	case META_OFFSETWINDOWORG:
-		P->dc->Window.Ox += par_S32_x;
-		P->dc->Window.Oy += par_S32_y;
+		P->dc->Window.Ox = clamp_to_S32 ((double) P->dc->Window.Ox + par_S32_x);
+		P->dc->Window.Oy = clamp_to_S32 ((double) P->dc->Window.Oy + par_S32_y);
 	break;
 
 	case META_OFFSETVIEWPORTORG:
@@ -106,15 +106,6 @@ static int meta_orgext (wmfAPI* API,wmfRecord* Record)
 	}
 
 	return (changed);
-}
-
-/* Returns the value clamped to the S32 range, so the conversion below is in range for whatever
- * scale a metafile asks for.
- */
-static S32 clamp_to_S32 (double value)
-{	if (value > (double) INT32_MAX) return ((S32) INT32_MAX);
-	if (value < (double) INT32_MIN) return ((S32) INT32_MIN);
-	return ((S32) value);
 }
 
 static int meta_scale (wmfAPI* API,wmfRecord* Record)

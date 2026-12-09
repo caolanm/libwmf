@@ -98,6 +98,12 @@ static void D_Coord_Register (wmfAPI* API,wmfD_Coord d_pt,float scope)
 	if (P->D_BR.y < (d_pt.y + scope)) P->D_BR.y = d_pt.y + scope;
 }
 
+static S32 clamp_to_S32 (double value)
+{	if (value > (double) INT32_MAX) return ((S32) INT32_MAX);
+	if (value < (double) INT32_MIN) return ((S32) INT32_MIN);
+	return ((S32) value);
+}
+
 static wmfL_Coord wmf_L_Coord_translate (wmfAPI* API,wmfD_Coord d_pt)
 {	wmfPlayer_t* P = (wmfPlayer_t*) API->player_data;
 
@@ -106,11 +112,11 @@ static wmfL_Coord wmf_L_Coord_translate (wmfAPI* API,wmfD_Coord d_pt)
 	d_pt.x += P->Viewport_Origin.x;
 	d_pt.y += P->Viewport_Origin.y;
 
-	l_pt.x = (float) ((double) d_pt.x / PixelWidth (API));
-	l_pt.y = (float) ((double) d_pt.y / PixelHeight (API));
+	l_pt.x = clamp_to_S32 ((float) ((double) d_pt.x / PixelWidth (API)));
+	l_pt.y = clamp_to_S32 ((float) ((double) d_pt.y / PixelHeight (API)));
 
-	l_pt.x += P->dc->Window.Ox;
-	l_pt.y += P->dc->Window.Oy;
+	l_pt.x = clamp_to_S32 ((double) l_pt.x + P->dc->Window.Ox);
+	l_pt.y = clamp_to_S32 ((double) l_pt.y + P->dc->Window.Oy);
 
 	return (l_pt);
 }
@@ -120,11 +126,8 @@ static wmfD_Coord wmf_D_Coord_translate (wmfAPI* API,wmfL_Coord l_pt)
 
 	wmfD_Coord d_pt;
 
-	l_pt.x -= P->dc->Window.Ox;
-	l_pt.y -= P->dc->Window.Oy;
-
-	d_pt.x = (float) ((double) l_pt.x * PixelWidth (API));
-	d_pt.y = (float) ((double) l_pt.y * PixelHeight (API));
+	d_pt.x = (float) (((double) l_pt.x - P->dc->Window.Ox) * PixelWidth (API));
+	d_pt.y = (float) (((double) l_pt.y - P->dc->Window.Oy) * PixelHeight (API));
 
 	d_pt.x -= P->Viewport_Origin.x;
 	d_pt.y -= P->Viewport_Origin.y;
