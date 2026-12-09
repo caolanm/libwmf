@@ -568,6 +568,8 @@ wmfBMP wmf_ipa_bmp_copy (wmfAPI* API,wmfBMP* bmp,unsigned int width,unsigned int
 			copy.data = 0;
 			return (copy);
 		}
+
+		memcpy (copy_data->rgb,data->rgb,data->NColors * sizeof (wmfRGB));
 	}
 	else
 	{	copy_data->NColors = 0;
@@ -580,7 +582,7 @@ wmfBMP wmf_ipa_bmp_copy (wmfAPI* API,wmfBMP* bmp,unsigned int width,unsigned int
 
 	size = (size_t) bytes_per_line * height;
 
-	copy_data->image = (unsigned char*) wmf_malloc (API,size);
+	copy_data->image = (unsigned char*) wmf_calloc (API,size,1);
 
 	if (ERR (API))
 	{	WMF_DEBUG (API,"bailing...");
