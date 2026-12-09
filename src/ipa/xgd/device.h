@@ -162,6 +162,8 @@ static void wmf_gd_device_end (wmfAPI* API)
 
 	if (ddata->type == wmf_gd_image)
 	{	wmf_gd_clip_reset (gd->image); /* Remove any clipping rectangles */
+		gd->image->brush = 0;
+		gd->image->tile = 0;
 		ddata->gd_image = (void*) gd->image;
 	}
 	else
