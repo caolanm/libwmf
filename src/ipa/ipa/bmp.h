@@ -1193,8 +1193,18 @@ static void ReadBMPImage (wmfAPI* API,wmfBMP* bmp,BMPSource* src)
 	}
 
 	/* Read image data. */
-	if (bmp_info.bits_per_pixel > 32)
-	{	WMF_ERROR (API,"BMP image has invalid bits_per_pixel");
+	switch (bmp_info.bits_per_pixel)
+	{
+	case 1:
+	case 4:
+	case 8:
+	case 16:
+	case 24:
+	case 32:
+	break;
+
+	default:
+		WMF_ERROR (API,"BMP image has invalid bits_per_pixel");
 		API->err = wmf_E_BadFormat;
 		return;
 	}
