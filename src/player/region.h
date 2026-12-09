@@ -251,7 +251,6 @@ static void REGION_RegionOp (
  * extents and simply set numRects to zero. 
  */
 	oldRects = newReg->rects;
-	newReg->numRects = 0;
 
 /* Allocate a reasonable number of rectangles for the new region. The idea
  * is to allocate enough so the individual functions don't need to
@@ -260,6 +259,7 @@ static void REGION_RegionOp (
  * nuke the Xrealloc() at the end of this function eventually.
  */
 	newReg->size = MAX (reg1->numRects,reg2->numRects) * 2;
+	newReg->numRects = 0;
 
 	if ((newReg->rects = wmf_malloc (API,sizeof (wmfD_Rect) * newReg->size)) == 0)
 	{	newReg->size = 0;
