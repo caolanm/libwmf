@@ -177,7 +177,7 @@ void wmf_ztream_destroy (wmfAPI* API,wmfStream* stream,char** buffer,unsigned lo
 
 	defstr = (wmfDefaultZtream*) stream->context;
 
-	(*(defstr->ptr)) = 0;
+	if (defstr->ptr) (*(defstr->ptr)) = 0;
 
 	if (buffer) (*buffer) = defstr->buf;
 	if (length) (*length) = defstr->len;
@@ -203,7 +203,7 @@ void wmf_stream_destroy (wmfAPI* API,wmfStream* stream,char** buffer,unsigned lo
 
 	defstr = (wmfDefaultStream*) stream->context;
 
-	(*(defstr->ptr)) = 0;
+	if (defstr->ptr) (*(defstr->ptr)) = 0;
 
 	if (buffer) (*buffer) = defstr->buf;
 	if (length) (*length) = defstr->len;
