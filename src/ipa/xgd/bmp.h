@@ -114,6 +114,12 @@ static void wmf_gd_bmp_draw (wmfAPI* API,wmfBMP_Draw_t* bmp_draw)
 	bmp_width  = gd_width  (API,(float) ((double) bmp_draw->crop.w * bmp_draw->pixel_width ));
 	bmp_height = gd_height (API,(float) ((double) bmp_draw->crop.h * bmp_draw->pixel_height));
 
+	if (!((bmp_width  >= 0) && (bmp_width  < (float) INT_MAX))
+	 || !((bmp_height >= 0) && (bmp_height < (float) INT_MAX)))
+	{	WMF_DEBUG (API,"bitmap too large to draw");
+		return;
+	}
+
 	width  = (unsigned int) ceil (1.0 + bmp_width ); /* The 1.0 is a bit of a fudge factor... */
 	height = (unsigned int) ceil (1.0 + bmp_height); /* Works with test11.wmf, anyway.   [??] */
 

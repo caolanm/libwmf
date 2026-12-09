@@ -33,6 +33,7 @@ void wmf_x_function (wmfAPI* API)
 
 #else /* X_DISPLAY_MISSING */ /* i.e., not */
 
+#include <limits.h>
 #include <math.h>
 
 #include "libwmf/x.h"
