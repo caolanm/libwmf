@@ -678,6 +678,9 @@ int wmf_ipa_bmp_interpolate (wmfAPI* API,wmfBMP* bmp,wmfRGB* rgb,float x,float y
 	i2 = i1 + 1;
 	j2 = j1 + 1;
 
+	if (i2 >= bmp->width ) i2 = i1;
+	if (j2 >= bmp->height) j2 = j1;
+
 	rgb->r = 0;
 	rgb->g = 0;
 	rgb->b = 0;
