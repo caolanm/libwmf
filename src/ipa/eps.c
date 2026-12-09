@@ -170,6 +170,8 @@ static void wmf_eps_draw_text (wmfAPI* API,wmfDrawText_t* draw_text)
 	unsigned int i;
 	unsigned int length;
 
+	unsigned char c;
+
 	WMF_DEBUG (API,"~~~~~~~~wmf_[eps_]draw_text");
 
 	if (out == 0) return;
@@ -192,10 +194,12 @@ static void wmf_eps_draw_text (wmfAPI* API,wmfDrawText_t* draw_text)
 	wmf_stream_printf (API,out,"(");
 	length = strlen (draw_text->str);
 	for (i = 0; i < length; i++)
-	{	if (draw_text->str[i] == ')') wmf_stream_printf (API,out,"\\)");
-		else if (draw_text->str[i] == '(') wmf_stream_printf (API,out,"\\(");
-		else if (draw_text->str[i] == '\\') wmf_stream_printf (API,out,"\\\\");
-		else wmf_stream_printf (API,out,"%c",draw_text->str[i]);
+	{	c = (unsigned char) draw_text->str[i];
+		if (c == ')') wmf_stream_printf (API,out,"\\)");
+		else if (c == '(') wmf_stream_printf (API,out,"\\(");
+		else if (c == '\\') wmf_stream_printf (API,out,"\\\\");
+		else if ((c < 0x20) || (c > 0x7e)) wmf_stream_printf (API,out,"\\%03o",(unsigned int) c);
+		else wmf_stream_printf (API,out,"%c",c);
 	}
 	wmf_stream_printf (API,out,")\n");
 
