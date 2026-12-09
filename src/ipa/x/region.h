@@ -123,6 +123,11 @@ static void wmf_x_region_clip (wmfAPI* API,wmfPolyRectangle_t* poly_rect)
 
 	rect = (XRectangle*) wmf_malloc (API,poly_rect->count * sizeof (XRectangle));
 
+	if (rect == 0)
+	{	WMF_DEBUG (API,"bailing...");
+		return;
+	}
+
 	for (i = 0; i < poly_rect->count; i++)
 	{	TL = x_translate (API,poly_rect->TL[i]);
 		BR = x_translate (API,poly_rect->BR[i]);
