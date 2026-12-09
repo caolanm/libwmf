@@ -219,7 +219,7 @@ wmfCanvas * wmf_canvas (wmfAPI * API, unsigned short width, unsigned short heigh
   construct->length = 2 * 11; /* size in bytes of placeable meta header */
   construct->max = 128;
 
-  construct->rec_offset = (unsigned long *) wmf_malloc (API, 16);
+  construct->rec_offset = (unsigned long *) wmf_malloc (API, 16 * sizeof (unsigned long));
   if (ERR (API))
     {
       WMF_DEBUG (API, "bailing...");
