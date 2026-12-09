@@ -521,6 +521,20 @@ void* wmf_calloc (wmfAPI* API,size_t number,size_t size)
 	return (mem);
 }
 
+/* Returns the index of mem in the list, or the list's count if it is not there. The newest blocks
+ * are the ones most often freed or resized, so the search starts from the end.
+ */
+static unsigned int find_in_memory_list (wmfMemoryManager* MM,void* mem)
+{	unsigned int i = MM->count;
+
+	while (i > 0)
+	{	i--;
+		if (MM->list[i] == mem) return (i);
+	}
+
+	return (MM->count);
+}
+
 /**
  * (Re)Allocate memory of specified size and attach to the API's memory manager's internal list.
  * 
@@ -550,23 +564,22 @@ void* wmf_realloc (wmfAPI* API,void* mem,size_t size)
 		return (0);
 	}
 
-	for (i = 0; i < MM->count; i++)
-		if (MM->list[i] == mem)
-		{	if (MM->realloc)
-			{	more = MM->realloc (MM->context,mem,size);
-			}
-			else
-			{	more = realloc (mem,size);
-			}
-			if (more == 0)
-			{	WMF_ERROR (API,"wmf_[*]alloc: insufficient memory!");
-				API->err = wmf_E_InsMem;
-			}
-			else
-			{	MM->list[i] = more;
-			}
-			break;
+	i = find_in_memory_list (MM,mem);
+	if (i < MM->count)
+	{	if (MM->realloc)
+		{	more = MM->realloc (MM->context,mem,size);
 		}
+		else
+		{	more = realloc (mem,size);
+		}
+		if (more == 0)
+		{	WMF_ERROR (API,"wmf_[*]alloc: insufficient memory!");
+			API->err = wmf_E_InsMem;
+		}
+		else
+		{	MM->list[i] = more;
+		}
+	}
 
 	return (more);
 }
@@ -584,18 +597,17 @@ void wmf_free (wmfAPI* API,void* mem)
 
 	unsigned int i;
 
-	for (i = 0; i < MM->count; i++)
-		if (MM->list[i] == mem)
-		{	if (MM->free)
-			{	MM->free (MM->context,mem);
-			}
-			else
-			{	free (mem);
-			}
-			MM->count--;
-			MM->list[i] = MM->list[MM->count];
-			break;
+	i = find_in_memory_list (MM,mem);
+	if (i < MM->count)
+	{	if (MM->free)
+		{	MM->free (MM->context,mem);
 		}
+		else
+		{	free (mem);
+		}
+		MM->count--;
+		MM->list[i] = MM->list[MM->count];
+	}
 }
 
 /**
@@ -612,12 +624,11 @@ void wmf_detach (wmfAPI* API,void* mem)
 
 	unsigned int i;
 
-	for (i = 0; i < MM->count; i++)
-		if (MM->list[i] == mem)
-		{	MM->count--;
-			MM->list[i] = MM->list[MM->count];
-			break;
-		}
+	i = find_in_memory_list (MM,mem);
+	if (i < MM->count)
+	{	MM->count--;
+		MM->list[i] = MM->list[MM->count];
+	}
 }
 
 /**
