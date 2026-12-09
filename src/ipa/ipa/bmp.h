@@ -1212,6 +1212,12 @@ static void ReadBMPImage (wmfAPI* API,wmfBMP* bmp,BMPSource* src)
 	if (bmp_info.compression == 2)
 		bmp_info.bits_per_pixel = (unsigned short) ((bmp_info.bits_per_pixel & 0x3F) << 1);
 
+	if ((bmp_info.compression != 0) && (bmp_info.compression != 3) && (bmp_info.bits_per_pixel != 8))
+	{	WMF_ERROR (API,"Unexpected pixel depth");
+		API->err = wmf_E_BadFormat;
+		return;
+	}
+
 	bytes_per_line = 4 * ((bmp->width * bmp_info.bits_per_pixel + 31) / 32);
 
 	if ((bmp->width == 0) || (bmp->height == 0))
@@ -1258,17 +1264,9 @@ static void ReadBMPImage (wmfAPI* API,wmfBMP* bmp,BMPSource* src)
 			API->err = wmf_E_EOF;
 		}
 	}
-	else
-	{
-		if (bmp_info.bits_per_pixel == 8)	/* Convert run-length encoded raster pixels. */
-		{
-			if (!DecodeImage (bmp,src,(unsigned int) bmp_info.compression,data->image,image_size,bytes_per_line))
-			{	WMF_ERROR (API,"corrupt bmp");
-				API->err = wmf_E_BadFormat;
-			}
-		}
-		else
-		{	WMF_ERROR (API,"Unexpected pixel depth");
+	else /* Convert run-length encoded raster pixels. */
+	{	if (!DecodeImage (bmp,src,(unsigned int) bmp_info.compression,data->image,image_size,bytes_per_line))
+		{	WMF_ERROR (API,"corrupt bmp");
 			API->err = wmf_E_BadFormat;
 		}
 	}
