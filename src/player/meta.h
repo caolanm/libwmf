@@ -2174,7 +2174,7 @@ static int meta_dib_draw (wmfAPI* API,wmfRecord* Record)
 
 	if (FR->bmp_read) FR->bmp_read (API,&bmp_read);
 
-	if (ERR (API) || (bmp_read.bmp.data == 0))
+	if (ERR (API))
 	{	WMF_DEBUG (API,"bailing...");
 		return (changed);
 	}
@@ -2184,6 +2184,8 @@ static int meta_dib_draw (wmfAPI* API,wmfRecord* Record)
 		API->err = wmf_E_BadFile;
 		return (changed);
 	}
+
+	if (bmp_read.bmp.data == 0) return (changed);
 
 	bmp_draw.dc = P->dc;
 	bmp_draw.bmp = bmp_read.bmp;
