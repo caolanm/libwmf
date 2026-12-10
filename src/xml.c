@@ -21,6 +21,7 @@
 #include "wmfconfig.h"
 #endif /* HAVE_CONFIG_H */
 
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -40,9 +41,28 @@ static int s_value (char c)
 	return v;
 }
 
+/* Returns the buffer with room for at least needed bytes, or 0 if it cannot grow. The size doubles,
+ * so many small appends cost little.
+ */
+static void * buffer_grow (wmfAPI * API, void * buffer, unsigned long * max, unsigned long needed)
+{	unsigned long size;
+
+	void * more = 0;
+
+	if (needed <= *max) return buffer;
+
+	size = (*max > ULONG_MAX / 2) ? needed : 2 * (*max);
+	if (size < needed) size = needed;
+
+	more = wmf_realloc (API, buffer, size);
+
+	if (more) *max = size;
+
+	return more;
+}
+
 static void cd_append (wmfXML_InputData * data, const char * buffer, unsigned long length)
 {	unsigned long i;
-	unsigned long size; 
 
 	int v;
 
@@ -54,31 +74,15 @@ static void cd_append (wmfXML_InputData * data, const char * buffer, unsigned lo
 
 	if ((length == 0) || (buffer == 0)) return;
 
-	if (data->cd_buffer == 0)
-	{	more = (char *) wmf_malloc (data->API, length);
+	more = (char *) buffer_grow (data->API, data->cd_buffer, &(data->cd_max), data->cd_length + length);
 
-		if (ERR (data->API))
-		{	WMF_DEBUG (data->API,"bailing...");
-			return;
-		}
-
-		data->cd_buffer = more;
-		data->cd_bufptr = data->cd_buffer;
-		data->cd_max = length;
+	if (more == 0)
+	{	WMF_DEBUG (data->API,"bailing...");
+		return;
 	}
-	if (data->cd_length + length > data->cd_max)
-	{	size = data->cd_length + length;
-		more = (char *) wmf_realloc (data->API, data->cd_buffer, size);
 
-		if (more == 0)
-		{	WMF_DEBUG (data->API,"bailing...");
-			return;
-		}
-
-		data->cd_buffer = more;
-		data->cd_bufptr = data->cd_buffer + data->cd_length;
-		data->cd_max = size;
-	}
+	data->cd_buffer = more;
+	data->cd_bufptr = data->cd_buffer + data->cd_length;
 
 	for (i = 0; i < length; i++)
 	{	c = *ptr++;
@@ -93,35 +97,18 @@ static void cd_append (wmfXML_InputData * data, const char * buffer, unsigned lo
 static void mem_append (wmfXML_InputData * data, unsigned char * buffer, unsigned long length)
 {	unsigned char * more = 0;
 
-	unsigned long size; 
-
 	if ((length == 0) || (buffer == 0)) return;
 
-	if (data->mem_buffer == 0)
-	{	more = (unsigned char *) wmf_malloc (data->API, length);
+	more = (unsigned char *) buffer_grow (data->API, data->mem_buffer, &(data->mem_max),
+	                                      data->mem_length + length);
 
-		if (ERR (data->API))
-		{	WMF_DEBUG (data->API,"bailing...");
-			return;
-		}
-
-		data->mem_buffer = more;
-		data->mem_bufptr = data->mem_buffer;
-		data->mem_max = length;
+	if (more == 0)
+	{	WMF_DEBUG (data->API,"bailing...");
+		return;
 	}
-	if (data->mem_length + length > data->mem_max)
-	{	size = data->mem_length + length;
-		more = (unsigned char *) wmf_realloc (data->API, data->mem_buffer, size);
 
-		if (more == 0)
-		{	WMF_DEBUG (data->API,"bailing...");
-			return;
-		}
-
-		data->mem_buffer = more;
-		data->mem_bufptr = data->mem_buffer + data->mem_length;
-		data->mem_max = size;
-	}
+	data->mem_buffer = more;
+	data->mem_bufptr = data->mem_buffer + data->mem_length;
 
 	memcpy (data->mem_bufptr, buffer, length);
 
