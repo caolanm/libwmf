@@ -343,6 +343,17 @@ static wmf_error_t xml_finish (wmfXML_InputData * input_data, int parsed)
 
 #define EXML_BUFSIZE 1024
 
+/* A wmfxml file has no DOCTYPE, and refusing one keeps the parser from applying DTD defaults and
+ * entities.
+ */
+static void xml_doctype (void * user_data, const char * name, const char * sysid,
+                         const char * pubid, int has_internal_subset)
+{	wmfXML_InputData * input_data = (wmfXML_InputData *) user_data;
+
+	WMF_ERROR (input_data->API, "wmf_wmfxml_import: unexpected DOCTYPE");
+	input_data->API->err = wmf_E_BadFormat;
+}
+
 wmf_error_t wmf_wmfxml_import (wmfAPI * API, const char * wmfxml_filename)
 {	char buffer[EXML_BUFSIZE];
 
@@ -399,6 +410,8 @@ wmf_error_t wmf_wmfxml_import (wmfAPI * API, const char * wmfxml_filename)
 	XML_SetStartElementHandler  (parser, xml_start);
 	XML_SetEndElementHandler    (parser, xml_end);
 	XML_SetCharacterDataHandler (parser, xml_data);
+
+	XML_SetStartDoctypeDeclHandler (parser, xml_doctype);
 
 	status = 0;
 	while (fgets (buffer, EXML_BUFSIZE, in) && (API->err == wmf_E_None))
