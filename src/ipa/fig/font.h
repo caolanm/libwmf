@@ -54,14 +54,15 @@ static PS_to_FIG PSFontNo[35] = {
 	{ "ZapfChancery-MediumItalic",		33 },
 	{ "ZapfDingbats",			34 }};
 
-/* A FIG string ends at \001 and at the end of the line, so a backslash and every byte outside
- * printable ASCII is written as an escape.
+/* A FIG string ends at \001 and at the end of the line, so byte 1 is dropped, and a backslash and
+ * every other byte outside printable ASCII is written as an escape.
  */
 static void fig_text_write (wmfAPI* API,wmfStream* out,const char* str)
 {	unsigned char c;
 
 	for (; *str; str++)
 	{	c = (unsigned char) (*str);
+		if (c == 1) continue;
 		if (c == '\\') wmf_stream_printf (API,out,"\\\\");
 		else if ((c < 0x20) || (c > 0x7e)) wmf_stream_printf (API,out,"\\%03o",(unsigned int) c);
 		else wmf_stream_printf (API,out,"%c",c);
