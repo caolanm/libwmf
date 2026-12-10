@@ -378,6 +378,7 @@ static wmf_error_t WmfPlayMetaFile (wmfAPI* API)
 	unsigned long Size;
 	unsigned long number;
 
+	long pos_record;
 	long pos_params;
 	long pos_current;
 	long pos_max;
@@ -483,12 +484,20 @@ static wmf_error_t WmfPlayMetaFile (wmfAPI* API)
 
 	number = 0;
 	do
-	{	if (++number < API->store.count)
-		{	atts = API->store.attrlist + number;
-		}
-		else
-		{	atts = &attrlist;
-			wmf_attr_clear (API, atts);
+	{	/* A record takes the attributes of the last stored element that starts where it starts. */
+		atts = &attrlist;
+		wmf_attr_clear (API, atts);
+
+		pos_record = WMF_TELL (API);
+
+		if (pos_record >= 0)
+		{	while ((number + 1 < API->store.count)
+			    && (API->store.attrlist[number + 1].offset <= (unsigned long) pos_record)) number++;
+
+			if ((number < API->store.count)
+			 && (API->store.attrlist[number].offset == (unsigned long) pos_record))
+			{	atts = API->store.attrlist + number;
+			}
 		}
 
 		Size     = wmf_read_32 (API,0,0);
