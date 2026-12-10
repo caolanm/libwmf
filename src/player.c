@@ -381,7 +381,8 @@ static wmf_error_t WmfPlayMetaFile (wmfAPI* API)
 	long pos_record;
 	long pos_params;
 	long pos_current;
-	long pos_max;
+
+	double progress;
 
 	wmfObject* objects = 0;
 
@@ -1281,8 +1282,11 @@ static wmf_error_t WmfPlayMetaFile (wmfAPI* API)
 				break;
 			}
 			pos_current -= API->File->pos;
-			pos_max = (FILE_SIZE(API) - API->File->pos)*2;
-			if (API->status.function (API->status.context,(float) pos_current / (float) pos_max))
+			progress = (double) pos_current
+			         / (((double) FILE_SIZE (API) - API->File->wmfheader->HeaderSize) * 2);
+			if (!(progress >= 0)) progress = 0;
+			if (progress > 1) progress = 1;
+			if (API->status.function (API->status.context,(float) progress))
 			{	API->err = wmf_E_UserExit;
 			}
 		}
