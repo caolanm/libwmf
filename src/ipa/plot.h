@@ -22,18 +22,7 @@
 
 #include <plot.h>
 
-typedef struct _plotPoint plotPoint;
 typedef struct _plot_t    plot_t;
-
-static plotPoint plot_translate (wmfAPI*,wmfD_Coord);
-
-static float plot_width (wmfAPI*,float);
-static float plot_height (wmfAPI*,float);
-
-struct _plotPoint
-{	int x;
-	int y;
-};
 
 struct _plot_t
 {	plPlotter* plotter;
