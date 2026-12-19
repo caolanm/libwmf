@@ -3140,7 +3140,7 @@ static int meta_text (wmfAPI* API,wmfRecord* Record)
 			d_pt.y -= o_pt.y;
 			width = FD->stringwidth (API,font,drawtext.str);
 			width = (float) ((double) width * drawtext.font_height * ratio);
-			if (d_pt.x < width)
+			if ((width > 0) && (d_pt.x < width))
 			{	drawtext.font_ratio = ratio * (d_pt.x / width);
 			}
 			else
