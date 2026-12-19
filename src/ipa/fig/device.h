@@ -208,6 +208,9 @@ static figPoint fig_translate (wmfAPI* API,wmfD_Coord d_pt)
 	y /= ((double) ddata->bbox.BR.y - (double) ddata->bbox.TL.y);
 	y *= (double) ddata->fig_height;
 
+	x = ipa_clamp (x,IPA_INT_LIMIT);
+	y = ipa_clamp (y,IPA_INT_LIMIT);
+
 	fig_pt.x = (int) ddata->fig_x + (int) floor (x);
 	fig_pt.y = (int) ddata->fig_y + (int) floor (y);
 
@@ -222,7 +225,7 @@ static int fig_width (wmfAPI* API,float wmf_width)
 	width = (double) wmf_width * (double) ddata->fig_width;
 	width /= ((double) ddata->bbox.BR.x - (double) ddata->bbox.TL.x);
 
-	return ((int) ceil (ABS (width)));
+	return ((int) ceil (ipa_clamp (ABS (width),IPA_INT_LIMIT)));
 }
 
 static int fig_height (wmfAPI* API,float wmf_height)
@@ -233,5 +236,11 @@ static int fig_height (wmfAPI* API,float wmf_height)
 	height = (double) wmf_height * (double) ddata->fig_height;
 	height /= ((double) ddata->bbox.BR.y - (double) ddata->bbox.TL.y);
 
-	return ((int) ceil (ABS (height)));
+	return ((int) ceil (ipa_clamp (ABS (height),IPA_INT_LIMIT)));
+}
+
+static int fig_height_points (wmfAPI* API,float wmf_height)
+{	wmf_fig_t* ddata = WMF_FIG_GetData (API);
+
+	return ((int) ipa_clamp (((double) fig_height (API,wmf_height) * 72) / ddata->dpi,IPA_INT_LIMIT));
 }

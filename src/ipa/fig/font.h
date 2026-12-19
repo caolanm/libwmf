@@ -100,15 +100,14 @@ static void wmf_fig_draw_text (wmfAPI* API,wmfDrawText_t* draw_text)
 
 	font = WMF_DC_FONT (draw_text->dc);
 
-	height = draw_text->font_height;
+	height = (unsigned long) ipa_clamp (draw_text->font_height,IPA_INT_LIMIT);
 
 	/* In radians: */
 	theta = (float) (WMF_TEXT_ANGLE (font));
 
 	ddata->depth -= ddata->ddec;
 
-	/* PS points / FIG units */
-	size = (fig_height (API,height) * 72) / ddata->dpi;
+	size = fig_height_points (API,height);
 
 	pt = fig_translate (API,draw_text->pt);
 

@@ -62,6 +62,7 @@ static void wmf_fig_region_frame (wmfAPI*,wmfPolyRectangle_t*);
 static void wmf_fig_region_paint (wmfAPI*,wmfPolyRectangle_t*);
 static void wmf_fig_region_clip (wmfAPI*,wmfPolyRectangle_t*);
 
+#include "ipa/ipa/clamp.h"
 #include "ipa/fig.h"
 #include "ipa/fig/bmp.h"
 #include "ipa/fig/color.h"
@@ -383,15 +384,13 @@ static int fig_capstyle (wmfAPI* API,wmfDC* dc)
 }
 
 static void fig_set_style (wmfAPI* API,wmfDC* dc,figDC* fig)
-{	wmf_fig_t* ddata = WMF_FIG_GetData (API);
-
-	wmfBrush* brush = WMF_DC_BRUSH (dc);
+{	wmfBrush* brush = WMF_DC_BRUSH (dc);
 
 	wmfPen* pen = WMF_DC_PEN (dc);
 
 	fig->pen_style = 0;
 
-	fig->thickness = (fig_height (API,WMF_PEN_HEIGHT (pen)) * 72) / ddata->dpi;
+	fig->thickness = fig_height_points (API,WMF_PEN_HEIGHT (pen));
 
 	fig->area_fill  = fig_brushstyle (API,dc);
 

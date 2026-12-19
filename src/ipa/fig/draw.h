@@ -214,7 +214,14 @@ static void fig_draw_arc (wmfAPI* API,wmfDrawArc_t* draw_arc,int sub_type)
 	start_y = Oy + start_y;
 	end_x = Ox + end_x;
 	end_y = Oy + end_y;
-	
+
+	start_x = (float) ipa_clamp (start_x,IPA_INT_LIMIT);
+	start_y = (float) ipa_clamp (start_y,IPA_INT_LIMIT);
+	mid_x   = (float) ipa_clamp (mid_x  ,IPA_INT_LIMIT);
+	mid_y   = (float) ipa_clamp (mid_y  ,IPA_INT_LIMIT);
+	end_x   = (float) ipa_clamp (end_x  ,IPA_INT_LIMIT);
+	end_y   = (float) ipa_clamp (end_y  ,IPA_INT_LIMIT);
+
 	wmf_stream_printf (API,out,
 		"%d %d %d %d %d %d %d %d %d %f %d %d %d %d %f %f %d %d %d %d %d %d\n", 
 		O_ARC,
