@@ -136,6 +136,8 @@ static void eps_draw_arc (wmfAPI* API,wmfDrawArc_t* draw_arc,eps_arc_t finish)
 	a = (draw_arc->BR.x - draw_arc->TL.x) / 2;  /* axes of ellipse */
 	b = (draw_arc->BR.y - draw_arc->TL.y) / 2;
 
+	if (a == 0) return;
+
 	if (finish != eps_arc_ellipse)
 	{	x_eff = (double) draw_arc->start.x;
 		y_eff = (double) a * (double) a - x_eff * x_eff;

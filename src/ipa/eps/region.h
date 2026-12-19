@@ -41,6 +41,8 @@ static void wmf_eps_region_frame (wmfAPI* API,wmfPolyRectangle_t* poly_rect)
 
 	if (poly_rect->count == 0) return;
 
+	if ((poly_rect->width == 0) || (poly_rect->height == 0)) return;
+
 	set_pen = WMF_DC_PEN (poly_rect->dc);
 
 	pen = (*set_pen);
