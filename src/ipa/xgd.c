@@ -22,7 +22,6 @@
 #endif /* HAVE_CONFIG_H */
 
 #include <float.h>
-#include <limits.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -61,6 +60,7 @@ static void wmf_gd_region_frame (wmfAPI*,wmfPolyRectangle_t*);
 static void wmf_gd_region_paint (wmfAPI*,wmfPolyRectangle_t*);
 static void wmf_gd_region_clip (wmfAPI*,wmfPolyRectangle_t*);
 
+#include "ipa/ipa/clamp.h"
 #include "ipa/xgd.h"
 #include "ipa/xgd/bmp.h"
 #include "ipa/xgd/device.h"

@@ -259,6 +259,9 @@ static gdPoint gd_translate_ft64 (wmfAPI* API,wmfD_Coord d_pt,FT_Vector* pen)
 	y /= ((double) ddata->bbox.BR.y - (double) ddata->bbox.TL.y);
 	y *= (double) ddata->height;
 
+	x = ipa_clamp (x,IPA_INT_LIMIT);
+	y = ipa_clamp (y,IPA_INT_LIMIT);
+
 	g_pt.x = (int) floor (x);
 	g_pt.y = (int) floor (y);
 
@@ -278,7 +281,7 @@ static float gd_width (wmfAPI* API,float wmf_width)
 	width = (double) wmf_width * (double) ddata->width;
 	width /= ((double) ddata->bbox.BR.x - (double) ddata->bbox.TL.x);
 
-	return ((float) width);
+	return ((float) ipa_clamp (width,IPA_INT_LIMIT));
 }
 
 static float gd_height (wmfAPI* API,float wmf_height)
@@ -289,5 +292,5 @@ static float gd_height (wmfAPI* API,float wmf_height)
 	height = (double) wmf_height * (double) ddata->height;
 	height /= ((double) ddata->bbox.BR.y - (double) ddata->bbox.TL.y);
 
-	return ((float) height);
+	return ((float) ipa_clamp (height,IPA_INT_LIMIT));
 }
