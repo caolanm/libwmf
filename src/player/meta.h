@@ -20,6 +20,25 @@
 #ifndef WMFPLAYER_META_H
 #define WMFPLAYER_META_H
 
+/* Returns NUM_OBJECTS if every slot is taken.
+ */
+static unsigned int meta_free_object (wmfAPI* API)
+{	wmfPlayer_t* P = (wmfPlayer_t*) API->player_data;
+
+	unsigned int i = P->lowest_free_object;
+
+	while ((i < NUM_OBJECTS (API)) && P->objects[i].type) i++;
+
+	P->lowest_free_object = i;
+
+	if (i == NUM_OBJECTS (API))
+	{	WMF_ERROR (API,"Object out of range!");
+		API->err = wmf_E_BadFormat;
+	}
+
+	return (i);
+}
+
 static int meta_mapmode (wmfAPI* API,wmfRecord* Record)
 {	int changed = 0;
 
@@ -1630,14 +1649,9 @@ static int meta_rgn_create (wmfAPI* API,wmfRecord* Record)
 
 	objects = P->objects;
 
-	i = 0;
-	while ((i < NUM_OBJECTS (API)) && objects[i].type) i++;
+	i = meta_free_object (API);
 
-	if (i == NUM_OBJECTS (API))
-	{	WMF_ERROR (API,"Object out of range!");
-		API->err = wmf_E_BadFormat;
-		return (changed);
-	}
+	if (i == NUM_OBJECTS (API)) return (changed);
 
 	oid_region = i;
 	obj_region = objects + oid_region;
@@ -2230,14 +2244,9 @@ static int meta_dib_brush (wmfAPI* API,wmfRecord* Record)
 
 	objects = P->objects;
 
-	i = 0;
-	while ((i < NUM_OBJECTS (API)) && objects[i].type) i++;
+	i = meta_free_object (API);
 
-	if (i == NUM_OBJECTS (API))
-	{	WMF_ERROR (API,"Object out of range!");
-		API->err = wmf_E_BadFormat;
-		return (changed);
-	}
+	if (i == NUM_OBJECTS (API)) return (changed);
 
 	oid_brush = i;
 	obj_brush = objects + oid_brush;
@@ -3192,14 +3201,9 @@ static int meta_pen_create (wmfAPI* API,wmfRecord* Record,wmfAttributes* attrlis
 
 	objects = P->objects;
 
-	i = 0;
-	while ((i < NUM_OBJECTS (API)) && objects[i].type) i++;
+	i = meta_free_object (API);
 
-	if (i == NUM_OBJECTS (API))
-	{	WMF_ERROR (API,"Object out of range!");
-		API->err = wmf_E_BadFormat;
-		return (changed);
-	}
+	if (i == NUM_OBJECTS (API)) return (changed);
 
 	oid_pen = i;
 	obj_pen = objects + oid_pen;
@@ -3306,14 +3310,9 @@ static int meta_brush_create (wmfAPI* API,wmfRecord* Record,wmfAttributes* attrl
 
 	objects = P->objects;
 
-	i = 0;
-	while ((i < NUM_OBJECTS (API)) && objects[i].type) i++;
+	i = meta_free_object (API);
 
-	if (i == NUM_OBJECTS (API))
-	{	WMF_ERROR (API,"Object out of range!");
-		API->err = wmf_E_BadFormat;
-		return (changed);
-	}
+	if (i == NUM_OBJECTS (API)) return (changed);
 
 	oid_brush = i;
 	obj_brush = objects + oid_brush;
@@ -3413,14 +3412,9 @@ static int meta_font_create (wmfAPI* API,wmfRecord* Record)
 
 	objects = P->objects;
 
-	i = 0;
-	while ((i < NUM_OBJECTS (API)) && objects[i].type) i++;
+	i = meta_free_object (API);
 
-	if (i == NUM_OBJECTS (API))
-	{	WMF_ERROR (API,"Object out of range!");
-		API->err = wmf_E_BadFormat;
-		return (changed);
-	}
+	if (i == NUM_OBJECTS (API)) return (changed);
 
 	oid_font = i;
 	obj_font = objects + oid_font;
@@ -3528,14 +3522,9 @@ static int meta_palette_create (wmfAPI* API)
 
 	objects = P->objects;
 
-	i = 0;
-	while ((i < NUM_OBJECTS (API)) && objects[i].type) i++;
+	i = meta_free_object (API);
 
-	if (i == NUM_OBJECTS (API))
-	{	WMF_ERROR (API,"Object out of range!");
-		API->err = wmf_E_BadFormat;
-		return (changed);
-	}
+	if (i == NUM_OBJECTS (API)) return (changed);
 
 	objects[i].type = OBJ_PAL;
 
@@ -3589,6 +3578,8 @@ static int meta_delete (wmfAPI* API,wmfRecord* Record)
 	dc_release_object (API,obj);
 
 	obj->type = 0;
+
+	if (oid < P->lowest_free_object) P->lowest_free_object = oid;
 
 	return (changed);
 }

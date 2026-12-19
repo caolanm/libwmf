@@ -72,6 +72,8 @@ struct _wmfPlayer_t
 
 	wmfObject* objects;
 
+	unsigned int lowest_free_object; /* every slot below this one is taken */
+
 	wmfRegion visible; /* I don't understand this... what is the purpose of `visible'? */
 
 	wmfL_Coord current; /* Current position */

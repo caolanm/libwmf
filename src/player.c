@@ -470,6 +470,8 @@ static wmf_error_t WmfPlayMetaFile (wmfAPI* API)
 
 	for (i = 0; i < NUM_OBJECTS (API); i++) objects[i].type = 0;
 
+	P->lowest_free_object = 0;
+
 	if (WMF_SEEK (API,API->File->pos) == (-1))
 	{	WMF_ERROR (API,"API's seek() failed on input stream!");
 		API->err = wmf_E_BadFile;
