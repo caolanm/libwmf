@@ -74,10 +74,15 @@ static void wmf_gd_device_begin (wmfAPI* API)
 		return;
 	}
 
-	/* Nothing drawn, or all of it on one line: scale against a box at least 1 unit across.
+	/* Nothing drawn, or all of it on one line: widen the box by 1 unit, or by more where 1 unit
+	 * is below the float precision of the box.
 	 */
-	if (ddata->bbox.BR.x == ddata->bbox.TL.x) ddata->bbox.BR.x = ddata->bbox.TL.x + 1;
-	if (ddata->bbox.BR.y == ddata->bbox.TL.y) ddata->bbox.BR.y = ddata->bbox.TL.y + 1;
+	if (ddata->bbox.BR.x == ddata->bbox.TL.x)
+	{	ddata->bbox.BR.x = ddata->bbox.TL.x + (float) fmax (1.0,fabs (ddata->bbox.TL.x) * FLT_EPSILON);
+	}
+	if (ddata->bbox.BR.y == ddata->bbox.TL.y)
+	{	ddata->bbox.BR.y = ddata->bbox.TL.y + (float) fmax (1.0,fabs (ddata->bbox.TL.y) * FLT_EPSILON);
+	}
 
 	gd->image = gdImageCreateTrueColor ((int) ddata->width,(int) ddata->height);
 
