@@ -61,6 +61,7 @@ static void wmf_gd_region_paint (wmfAPI*,wmfPolyRectangle_t*);
 static void wmf_gd_region_clip (wmfAPI*,wmfPolyRectangle_t*);
 
 #include "ipa/ipa/clamp.h"
+#include "ipa/ipa/glyph.h"
 #include "ipa/xgd.h"
 #include "ipa/xgd/bmp.h"
 #include "ipa/xgd/device.h"

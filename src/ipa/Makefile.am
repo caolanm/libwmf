@@ -23,6 +23,7 @@ libipa_la_LDFLAGS =
 IPAHEADERS = \
 	ipa/bmp.h \
 	ipa/clamp.h \
+	ipa/glyph.h \
 	ipa.h
 
 EPSHEADERS = \
