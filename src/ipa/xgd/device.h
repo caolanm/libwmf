@@ -74,6 +74,11 @@ static void wmf_gd_device_begin (wmfAPI* API)
 		return;
 	}
 
+	/* Nothing drawn, or all of it on one line: scale against a box at least 1 unit across.
+	 */
+	if (ddata->bbox.BR.x == ddata->bbox.TL.x) ddata->bbox.BR.x = ddata->bbox.TL.x + 1;
+	if (ddata->bbox.BR.y == ddata->bbox.TL.y) ddata->bbox.BR.y = ddata->bbox.TL.y + 1;
+
 	gd->image = gdImageCreateTrueColor ((int) ddata->width,(int) ddata->height);
 
 	if (gd->image == 0)
