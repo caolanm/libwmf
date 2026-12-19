@@ -597,6 +597,46 @@ int * wmf_gd_get_image_pixels (wmfAPI* API)
 	return (pixels);
 }
 
+int wmf_gd_get_image_rgba (wmfAPI* API,unsigned char* rgba,size_t stride)
+{
+	int result = -1;
+#ifdef HAVE_GD
+	wmf_gd_t* ddata = WMF_GD_GetData (API);
+	gdImagePtr img = (gdImagePtr) ddata->gd_image;
+	unsigned char * byte;
+	unsigned int pixel;
+	size_t width;
+	size_t height;
+	size_t row;
+	size_t col;
+
+	if (img == 0) return (result);
+	if ((gdImageSX (img) <= 0) || (gdImageSY (img) <= 0)) return (result);
+
+	width = (size_t) gdImageSX (img);
+	height = (size_t) gdImageSY (img);
+
+	if (stride / 4 < width) return (result);
+
+	for (row = 0; row < height; row++)
+	{	byte = rgba + row * stride;
+
+		for (col = 0; col < width; col++)
+		{	pixel = (unsigned int) gdImageTrueColorPixel (img,col,row);
+
+			*byte++ = (unsigned char) ((pixel >> 16) & 0xff);
+			*byte++ = (unsigned char) ((pixel >>  8) & 0xff);
+			*byte++ = (unsigned char) ( pixel        & 0xff);
+			/* gd alpha is 7 bits, 0 opaque to 127 transparent */
+			*byte++ = (unsigned char) (((pixel >> 23) & 0xfe) ^ 0xff);
+		}
+	}
+
+	result = 0;
+#endif /* HAVE_GD */
+	return (result);
+}
+
 void wmf_gd_image_destroy (wmfAPI* API)
 {
 #ifdef HAVE_GD

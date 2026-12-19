@@ -49,53 +49,6 @@ typedef struct {
 	GByteArray                 *data;
 } WmfContext;
 
-static void
-pixbuf_destroy_function (guchar * pixels, gpointer data)
-{
-	(void)data;
-	g_free (pixels);
-}
-
-static guchar *
-pixbuf_gd_convert (int * gd_pixels, gint width, gint height)
-{
-	guchar  * pixels = NULL;
-	guchar  * px_ptr = NULL;
-	int     * gd_ptr = gd_pixels;
-	gint      i = 0;
-	gint      j = 0;
-	gsize     alloc_size = width * height * sizeof (guchar) * 4;
-
-	unsigned int pixel;
-	guchar       r,g,b,a;
-
-	pixels = (guchar *) g_try_malloc (alloc_size);
-	if (pixels == NULL) return NULL;
-
-	px_ptr = pixels;
-
-	for (i = 0; i < height; i++)
-		for (j = 0; j < width; j++)
-		{
-			pixel = (unsigned int) (*gd_ptr++);
-
-			b = (guchar) (pixel & 0xff);
-			pixel >>= 8;
-			g = (guchar) (pixel & 0xff);
-			pixel >>= 8;
-			r = (guchar) (pixel & 0xff);
-			pixel >>= 7;
-			a = (guchar) (pixel & 0xfe);
-			a ^= 0xff;
-
-			*px_ptr++ = r;
-			*px_ptr++ = g;
-			*px_ptr++ = b;
-			*px_ptr++ = a;
-		}
-	return pixels;
-}
-
 static gboolean
 gdk_pixbuf__wmf_image_stop_load (gpointer data, GError **error)
 {
@@ -105,7 +58,6 @@ gdk_pixbuf__wmf_image_stop_load (gpointer data, GError **error)
 	WmfContext      *context = (WmfContext *)data;  
 	gboolean         result  = FALSE;
 
-	guchar           *pixels   = NULL;
 	GdkPixbuf        *pixbuf   = NULL;
  
 	/* the bits we need to decode the WMF via libwmf2's GD layer
@@ -116,8 +68,6 @@ gdk_pixbuf__wmf_image_stop_load (gpointer data, GError **error)
 	wmfAPI           *API   = NULL;        
 	wmfAPI_Options    api_options;        
 	wmfD_Rect         bbox;
-
-	int              *gd_pixels = NULL;
         
 	/* the natural width and height of the WMF or the user-specified with+height
 	 */
@@ -204,33 +154,30 @@ gdk_pixbuf__wmf_image_stop_load (gpointer data, GError **error)
 
 	wmf_mem_close (API);
 
-	if (ddata->gd_image != NULL) gd_pixels = wmf_gd_get_image_pixels (API);
-	if (gd_pixels == NULL) {
+	if (ddata->gd_image == NULL) {
 		g_set_error (error, GDK_PIXBUF_ERROR, GDK_PIXBUF_ERROR_CORRUPT_IMAGE,
 			     "Couldn't decode WMF file - no output (huh?)");
 		goto _wmf_error;
 	}
 
-	pixels = pixbuf_gd_convert (gd_pixels, width, height);
-	if (pixels == NULL) {
+	pixbuf = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, width, height);
+	if (pixbuf == NULL) {
 		g_set_error (error, GDK_PIXBUF_ERROR, GDK_PIXBUF_ERROR_INSUFFICIENT_MEMORY,
 			     "Couldn't create RGBA buffer");
+		goto _wmf_error;
+	}
+
+	if (wmf_gd_get_image_rgba (API, gdk_pixbuf_get_pixels (pixbuf),
+				   (size_t) gdk_pixbuf_get_rowstride (pixbuf)) != 0) {
+		g_object_unref (pixbuf);
+		g_set_error (error, GDK_PIXBUF_ERROR, GDK_PIXBUF_ERROR_CORRUPT_IMAGE,
+			     "Couldn't decode WMF file");
 		goto _wmf_error;
 	}
 
 	wmf_gd_image_destroy (API);
 	wmf_api_destroy (API);
 	API = NULL;
-
-	pixbuf = gdk_pixbuf_new_from_data (pixels, GDK_COLORSPACE_RGB, TRUE, 8,
-					   width, height, width * 4,
-					   pixbuf_destroy_function, NULL);
-	if (pixbuf == NULL) {
-		g_free (pixels);
-		g_set_error (error, GDK_PIXBUF_ERROR, GDK_PIXBUF_ERROR_CORRUPT_IMAGE,
-			     "Couldn't decode WMF file");
-		goto _wmf_error;
-	}
 
 	if (context->prepared_func != NULL)
 		(* context->prepared_func) (pixbuf, NULL, context->user_data);

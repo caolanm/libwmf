@@ -33,6 +33,7 @@
 <tr><td colspan=2><br><h2>Functions</h2></td></tr>
 <tr><td nowrap align=right valign=top>void&nbsp;</td><td valign=bottom><a class="el" href="gd_8h.html#a11">wmf_gd_function</a> (<a class="el" href="types_8h.html#a22">wmfAPI</a> *)</td></tr>
 <tr><td nowrap align=right valign=top>int *&nbsp;</td><td valign=bottom><a class="el" href="gd_8h.html#a13">wmf_gd_get_image_pixels</a> (<a class="el" href="types_8h.html#a22">wmfAPI</a> *API)</td></tr>
+<tr><td nowrap align=right valign=top>int&nbsp;</td><td valign=bottom><a class="el" href="gd_8h.html#a15">wmf_gd_get_image_rgba</a> (<a class="el" href="types_8h.html#a22">wmfAPI</a> *API, unsigned char *rgba, size_t stride)</td></tr>
 <tr><td nowrap align=right valign=top>void&nbsp;</td><td valign=bottom><a class="el" href="gd_8h.html#a14">wmf_gd_image_destroy</a> (<a class="el" href="types_8h.html#a22">wmfAPI</a> *API)</td></tr>
 <tr><td nowrap align=right valign=top>int *&nbsp;</td><td valign=bottom><a class="el" href="gd_8h.html#a12">wmf_gd_image_pixels</a> (void *gd_image)</td></tr>
 </table>
@@ -309,6 +310,50 @@
 
 <p>
 If using the wmf_gd_image option to write to a GD image, the true-color pixels (stored in a contiguous array of height * width integers) of the image can be retrieved using <a class="el" href="gd_8h.html#a13">wmf_gd_get_image_pixels()</a>. The returned buffer is owned by the API and is released by wmf_api_destroy(); do not free() it.     </td>
+  </tr>
+</table>
+<a name="a15" doxytag="gd.h::wmf_gd_get_image_rgba"></a><p>
+<table width="100%" cellpadding="2" cellspacing="0" border="0">
+  <tr>
+    <td class="md">
+      <table cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td class="md" nowrap valign="top"> int wmf_gd_get_image_rgba </td>
+          <td class="md" valign="top">(&nbsp;</td>
+          <td class="md" nowrap valign="top"><a class="el" href="types_8h.html#a22">wmfAPI</a> *&nbsp;</td>
+          <td class="mdname" nowrap>&nbsp; <em>API</em>, </td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td class="md" nowrap>unsigned char *&nbsp;</td>
+          <td class="mdname" nowrap>&nbsp; <em>rgba</em>, </td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td class="md" nowrap>size_t&nbsp;</td>
+          <td class="mdname" nowrap>&nbsp; <em>stride</em></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td class="md">)&nbsp;</td>
+          <td class="md" colspan="2"></td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
+<table cellspacing=5 cellpadding=0 border=0>
+  <tr>
+    <td>
+      &nbsp;
+    </td>
+    <td>
+
+<p>
+If using the wmf_gd_image option, <a class="el" href="gd_8h.html#a15">wmf_gd_get_image_rgba()</a> writes the pixels of the GD image, which is ddata-&gt;width by ddata-&gt;height, into rgba as 4 bytes each: red, green, blue and alpha, with alpha 255 opaque. Rows start stride bytes apart, from the top, and stride is at least 4 * ddata-&gt;width. Returns 0, or -1 if there is no image or stride is too small.     </td>
   </tr>
 </table>
 <a name="a14" doxytag="gd.h::wmf_gd_image_destroy"></a><p>

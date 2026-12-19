@@ -81,6 +81,14 @@ extern void wmf_gd_function (wmfAPI*);
 extern int * wmf_gd_get_image_pixels (wmfAPI* API);
 
 /**
+ * If using the wmf_gd_image option, wmf_gd_get_image_rgba() writes the pixels of the GD image,
+ * which is ddata->width by ddata->height, into rgba as 4 bytes each: red, green, blue and alpha,
+ * with alpha 255 opaque. Rows start stride bytes apart, from the top, and stride is at least
+ * 4 * ddata->width. Returns 0, or -1 if there is no image or stride is too small.
+ */
+extern int wmf_gd_get_image_rgba (wmfAPI* API,unsigned char* rgba,size_t stride);
+
+/**
  * If using the wmf_gd_image option, the GD image left in the gd_image
  * member of the device data belongs to the caller. wmf_gd_image_destroy()
  * destroys it and sets gd_image to 0.
