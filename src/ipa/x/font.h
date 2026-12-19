@@ -102,8 +102,8 @@ static void wmf_x_draw_text (wmfAPI* API,wmfDrawText_t* draw_text)
 	font_ratio  = x_width  (API,(float) (draw_text->font_height * draw_text->font_ratio));
 	font_ratio /= font_height;
 
-	width  = (FT_F26Dot6) (64 * font_height * font_ratio);
-	height = (FT_F26Dot6) (64 * font_height);
+	width  = (FT_F26Dot6) ipa_clamp (64 * font_height * font_ratio,IPA_FT_SIZE_LIMIT);
+	height = (FT_F26Dot6) ipa_clamp (64 * font_height,IPA_FT_SIZE_LIMIT);
 
 	FT_Set_Char_Size (face,width,height,0,0);
 

@@ -69,6 +69,7 @@ static void wmf_x_region_clip (wmfAPI*,wmfPolyRectangle_t*);
 #include <X11/Xutil.h>
 #include <X11/Xatom.h>
 
+#include "ipa/ipa/clamp.h"
 #include "ipa/x.h"
 #include "ipa/x/bmp.h"
 #include "ipa/x/color.h"

@@ -250,6 +250,9 @@ static XPoint x_translate_ft64 (wmfAPI* API,wmfD_Coord d_pt,FT_Vector* pen)
 	y /= ((double) ddata->bbox.BR.y - (double) ddata->bbox.TL.y);
 	y *= (double) ddata->x_height;
 
+	x = ipa_clamp (x,SHRT_MAX);
+	y = ipa_clamp (y,SHRT_MAX);
+
 	x_pt.x = (short) floor (x);
 	x_pt.y = (short) floor (y);
 
@@ -269,7 +272,7 @@ static float x_width (wmfAPI* API,float wmf_width)
 	width = (double) wmf_width * (double) ddata->x_width;
 	width /= ((double) ddata->bbox.BR.x - (double) ddata->bbox.TL.x);
 
-	return ((float) width);
+	return ((float) ipa_clamp (width,SHRT_MAX));
 }
 
 static float x_height (wmfAPI* API,float wmf_height)
@@ -280,5 +283,5 @@ static float x_height (wmfAPI* API,float wmf_height)
 	height = (double) wmf_height * (double) ddata->x_height;
 	height /= ((double) ddata->bbox.BR.y - (double) ddata->bbox.TL.y);
 
-	return ((float) height);
+	return ((float) ipa_clamp (height,SHRT_MAX));
 }
