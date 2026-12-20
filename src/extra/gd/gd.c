@@ -1448,184 +1448,171 @@ gdImageFilledEllipse (gdImagePtr im, int cx, int cy, int w, int h, int color)
   gdImageFilledArc (im, cx, cy, w, h, 0, 360, color, gdPie);
 }
 
+/* A run of row y, from left to right, that a fill has painted */
+typedef struct
+{
+  int y, left, right;
+}
+gdFillRun;
+
+/* A fill in progress. With border at 0 or more the area is everything up to that color,
+   otherwise it is the pixels of color old. Pixels outside the clip rectangles are not in it. */
+typedef struct
+{
+  gdImagePtr im;
+  int border, old, color;
+  gdFillRun *stack;
+  int depth, size;
+}
+gdFill;
+
+static int
+gdFillInside (gdFill * f, int x, int y)
+{
+  int c;
+  if (!gdImageBoundsSafe (f->im, x, y))
+    {
+      return 0;
+    }
+  c = gdImageGetPixel (f->im, x, y);
+  if (f->border >= 0)
+    {
+      return (c != f->border);
+    }
+  return (c == f->old);
+}
+
+/* Paint row y from x out to the edges of the area, and push the run painted. Return 0 when the
+   stack cannot grow. */
+static int
+gdFillRow (gdFill * f, int x, int y)
+{
+  int left = x, right = x;
+  int i;
+  while (gdFillInside (f, left - 1, y))
+    {
+      left--;
+    }
+  while (gdFillInside (f, right + 1, y))
+    {
+      right++;
+    }
+  for (i = left; i <= right; i++)
+    {
+      gdImageSetPixel (f->im, i, y, f->color);
+    }
+  if (f->depth == f->size)
+    {
+      gdFillRun *more;
+      if (overflow2 (f->size, 2 * sizeof (gdFillRun)))
+	{
+	  return 0;
+	}
+      more = (gdFillRun *) gdRealloc (f->stack, f->size * 2 * sizeof (gdFillRun));
+      if (!more)
+	{
+	  return 0;
+	}
+      f->stack = more;
+      f->size *= 2;
+    }
+  f->stack[f->depth].y = y;
+  f->stack[f->depth].left = left;
+  f->stack[f->depth].right = right;
+  f->depth++;
+  return 1;
+}
+
+/* In row y, paint each part of the area that starts alongside run and is not painted yet */
+static int
+gdFillAlongside (gdFill * f, gdFillRun * run, int y)
+{
+  int start = 1;
+  int i;
+  for (i = run->left; i <= run->right; i++)
+    {
+      if (gdFillInside (f, i, y) && (gdImageGetPixel (f->im, i, y) != f->color))
+	{
+	  if (start && !gdFillRow (f, i, y))
+	    {
+	      return 0;
+	    }
+	  start = 0;
+	}
+      else
+	{
+	  start = 1;
+	}
+    }
+  return 1;
+}
+
+static void
+gdFillArea (gdFill * f, int x, int y)
+{
+  f->depth = 0;
+  f->size = 64;
+  f->stack = (gdFillRun *) gdMalloc (f->size * sizeof (gdFillRun));
+  if (!f->stack)
+    {
+      return;
+    }
+  if (gdFillRow (f, x, y))
+    {
+      while (f->depth > 0)
+	{
+	  gdFillRun run = f->stack[--f->depth];
+	  if (!gdFillAlongside (f, &run, run.y - 1)
+	      || !gdFillAlongside (f, &run, run.y + 1))
+	    {
+	      break;
+	    }
+	}
+    }
+  gdFree (f->stack);
+}
+
 void
 gdImageFillToBorder (gdImagePtr im, int x, int y, int border, int color)
 {
-  int lastBorder;
-  /* Seek left */
-  int leftLimit, rightLimit;
-  int i;
-  if (!gdImageBoundsSafe (im, x, y)) return;
-  leftLimit = (-1);
+  gdFill f;
   if ((border < 0) || (color < 0))
     {
       /* Refuse to fill to a non-solid border, or with a special color, which can leave a pixel
          unchanged */
       return;
     }
-  for (i = x; (i >= 0); i--)
-    {
-      if (gdImageGetPixel (im, i, y) == border)
-	{
-	  break;
-	}
-      gdImageSetPixel (im, i, y, color);
-      leftLimit = i;
-    }
-  if (leftLimit == (-1))
+  f.im = im;
+  f.border = border;
+  f.old = 0;
+  f.color = color;
+  if (!gdFillInside (&f, x, y))
     {
       return;
     }
-  /* Seek right */
-  rightLimit = x;
-  for (i = (x + 1); (i < im->sx); i++)
-    {
-      if (gdImageGetPixel (im, i, y) == border)
-	{
-	  break;
-	}
-      gdImageSetPixel (im, i, y, color);
-      rightLimit = i;
-    }
-  /* Look at lines above and below and start paints */
-  /* Above */
-  if (y > 0)
-    {
-      lastBorder = 1;
-      for (i = leftLimit; (i <= rightLimit); i++)
-	{
-	  int c;
-	  c = gdImageGetPixel (im, i, y - 1);
-	  if (lastBorder)
-	    {
-	      if ((c != border) && (c != color))
-		{
-		  gdImageFillToBorder (im, i, y - 1,
-				       border, color);
-		  lastBorder = 0;
-		}
-	    }
-	  else if ((c == border) || (c == color))
-	    {
-	      lastBorder = 1;
-	    }
-	}
-    }
-  /* Below */
-  if (y < ((im->sy) - 1))
-    {
-      lastBorder = 1;
-      for (i = leftLimit; (i <= rightLimit); i++)
-	{
-	  int c;
-	  c = gdImageGetPixel (im, i, y + 1);
-	  if (lastBorder)
-	    {
-	      if ((c != border) && (c != color))
-		{
-		  gdImageFillToBorder (im, i, y + 1,
-				       border, color);
-		  lastBorder = 0;
-		}
-	    }
-	  else if ((c == border) || (c == color))
-	    {
-	      lastBorder = 1;
-	    }
-	}
-    }
+  gdFillArea (&f, x, y);
 }
 
 void
 gdImageFill (gdImagePtr im, int x, int y, int color)
 {
-  int lastBorder;
-  int old;
-  int leftLimit, rightLimit;
-  int i;
+  gdFill f;
   if (color < 0)
     {
       /* Refuse to fill with a special color, which can leave a pixel unchanged */
       return;
     }
   if (!gdImageBoundsSafe (im, x, y)) return;
-  old = gdImageGetPixel (im, x, y);
-  if (old == color)
+  f.im = im;
+  f.border = -1;
+  f.old = gdImageGetPixel (im, x, y);
+  f.color = color;
+  if (f.old == color)
     {
       /* Nothing to be done */
       return;
     }
-  /* Seek left */
-  leftLimit = (-1);
-  for (i = x; (i >= 0); i--)
-    {
-      if (gdImageGetPixel (im, i, y) != old)
-	{
-	  break;
-	}
-      gdImageSetPixel (im, i, y, color);
-      leftLimit = i;
-    }
-  if (leftLimit == (-1))
-    {
-      return;
-    }
-  /* Seek right */
-  rightLimit = x;
-  for (i = (x + 1); (i < im->sx); i++)
-    {
-      if (gdImageGetPixel (im, i, y) != old)
-	{
-	  break;
-	}
-      gdImageSetPixel (im, i, y, color);
-      rightLimit = i;
-    }
-  /* Look at lines above and below and start paints */
-  /* Above */
-  if (y > 0)
-    {
-      lastBorder = 1;
-      for (i = leftLimit; (i <= rightLimit); i++)
-	{
-	  int c;
-	  c = gdImageGetPixel (im, i, y - 1);
-	  if (lastBorder)
-	    {
-	      if (c == old)
-		{
-		  gdImageFill (im, i, y - 1, color);
-		  lastBorder = 0;
-		}
-	    }
-	  else if (c != old)
-	    {
-	      lastBorder = 1;
-	    }
-	}
-    }
-  /* Below */
-  if (y < ((im->sy) - 1))
-    {
-      lastBorder = 1;
-      for (i = leftLimit; (i <= rightLimit); i++)
-	{
-	  int c;
-	  c = gdImageGetPixel (im, i, y + 1);
-	  if (lastBorder)
-	    {
-	      if (c == old)
-		{
-		  gdImageFill (im, i, y + 1, color);
-		  lastBorder = 0;
-		}
-	    }
-	  else if (c != old)
-	    {
-	      lastBorder = 1;
-	    }
-	}
-    }
+  gdFillArea (&f, x, y);
 }
 
 void
