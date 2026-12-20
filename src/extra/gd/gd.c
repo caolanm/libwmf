@@ -1457,9 +1457,10 @@ gdImageFillToBorder (gdImagePtr im, int x, int y, int border, int color)
   int i;
   if (!gdImageBoundsSafe (im, x, y)) return;
   leftLimit = (-1);
-  if (border < 0)
+  if ((border < 0) || (color < 0))
     {
-      /* Refuse to fill to a non-solid border */
+      /* Refuse to fill to a non-solid border, or with a special color, which can leave a pixel
+         unchanged */
       return;
     }
   for (i = x; (i >= 0); i--)
@@ -1542,58 +1543,17 @@ gdImageFill (gdImagePtr im, int x, int y, int color)
   int old;
   int leftLimit, rightLimit;
   int i;
+  if (color < 0)
+    {
+      /* Refuse to fill with a special color, which can leave a pixel unchanged */
+      return;
+    }
   if (!gdImageBoundsSafe (im, x, y)) return;
   old = gdImageGetPixel (im, x, y);
-  if (color == gdTiled)
+  if (old == color)
     {
-      /* Tile fill -- got to watch out! */
-      int p, tileColor;
-      int srcx, srcy;
-      if (!im->tile)
-	{
-	  return;
-	}
-      /* Refuse to flood-fill with a transparent pattern --
-         I can't do it without allocating another image */
-      if (gdImageGetTransparent (im->tile) != (-1))
-	{
-	  return;
-	}
-      srcx = x % gdImageSX (im->tile);
-      srcy = y % gdImageSY (im->tile);
-      p = gdImageGetPixel (im->tile, srcx, srcy);
-      if (im->trueColor)
-	{
-	  tileColor = p;
-	}
-      else
-	{
-	  if (im->tile->trueColor)
-	    {
-	      tileColor = gdImageColorResolveAlpha (im,
-						    gdTrueColorGetRed (p),
-						    gdTrueColorGetGreen (p),
-						    gdTrueColorGetBlue (p),
-						    gdTrueColorGetAlpha (p));
-	    }
-	  else
-	    {
-	      tileColor = im->tileColorMap[p];
-	    }
-	}
-      if (old == tileColor)
-	{
-	  /* Nothing to be done */
-	  return;
-	}
-    }
-  else
-    {
-      if (old == color)
-	{
-	  /* Nothing to be done */
-	  return;
-	}
+      /* Nothing to be done */
+      return;
     }
   /* Seek left */
   leftLimit = (-1);
